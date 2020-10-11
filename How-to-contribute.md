@@ -107,7 +107,7 @@ Hererunder a list of useful extensions I use for this project:
 
 A good entry point to understand the overal software design of the robot:
 
-TODO Add links
+TODO Add links to other pages
 
 ### Diagrams
 
