@@ -65,7 +65,7 @@ Hererunder a list of useful extensions I use for this project:
     code --install-extension GitHub.vscode-pull-request-github
     ```
 
-- [PlantUML](https://github.com/qjebbs/vscode-plantuml) : Used to create and generate UML diagrams. This extension requires Java and [Graphviz](https://www.graphviz.org/download/) to be installed. I would also recomment to use the [SVG extension](https://github.com/lishu/vscode-svg2) to view generated diagrams that were exported as SVG.
+- [PlantUML](https://github.com/qjebbs/vscode-plantuml) : Used to create and generate UML diagrams. This extension requires Java and [Graphviz](https://www.graphviz.org/download/) to be installed. I would also recommend to use the [SVG extension](https://github.com/lishu/vscode-svg2) to view generated diagrams that were exported as SVG.
 
     On Windows:
 
@@ -169,8 +169,8 @@ The project uses the *Gitflow* workflow for branch management. More information 
 Basically there are three types of branches:
 
 - The `master` branch for releases.
-- The `dev` branch for developement which contains the current stable build (tested with TravisCI).
-- `feature` branches which are based on the `dev` branch and contain changes for each new feature. Once a feature is finished, it is merged to `dev`.
+- The `dev` branch for development which contains the current stable build (tested with TravisCI).
+- `feature/<feature>` branches which are based on the `dev` branch and contain changes for each new feature. Once a feature is finished, it is merged to `dev`.
 
 ### Committing
 

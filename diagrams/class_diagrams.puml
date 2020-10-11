@@ -1,0 +1,125 @@
+@startuml Events
+
+interface Event {
+    +{abstract} init()
+    +{abstract} read()
+}
+
+@enduml
+
+@startuml GNC
+
+class GNCModeManager {
+    +switchToMode()
+    +drive()    
+}
+
+interface GNCModeIF {
+    +{abstract}drive()
+}
+
+class GNCModeLineFollow {
+    +setLineSensorData()
+    +setNearestObjectDistCm()
+    +drive()
+}
+
+class GNCModeLawnmower {
+    +drive()
+}
+
+class GNCModeBLE {
+    +drive()
+}
+
+class GNCModeRectangle {
+    +drive()
+}
+
+GNCModeManager *- GNCModeIF
+GNCModeIF <|-- GNCModeLawnmower
+GNCModeIF <|-- GNCModeBLE
+GNCModeIF <|-- GNCModeLineFollow 
+GNCModeIF <|-- GNCModeRectangle
+
+@enduml
+
+@startuml Sensors
+
+interface SensorIF {
+    +{abstract} init()
+    +{abstract} read()
+}
+
+abstract class AbstractAnalogSensor {
+    -_analogPin : uint8
+
+    #setAnalogPin(uint8 pin)
+    +read()
+    #getValueVolt()
+}
+
+abstract class AbstractMedianFilteredSensor {
+    #addSample()
+    #getFilteredValue()
+}
+
+abstract class SensorArray {
+    +initSensors()
+    +readSensors()
+    +addSensor(sensor:SensorIF)
+    +setSamplingPeriod(periodMs:uint32)
+}
+
+class DistSensorArray {
+    +getLeftDistance()
+    +getMiddleDistance()
+    +getRightDistance()
+}
+
+interface LineSensorIF {
+    +{abstract} getRaw
+}
+
+interface DistSensorIF {
+    +{abstract} getDistCm():float
+}
+
+abstract class AbstractWheelEncoder {
+    +{abstract} incCount()
+    +{abstract} getCount()
+}
+
+class SharpDistSensor {
+    +init()
+    +read()
+    +getDistCm():float
+}
+
+class TTWheelEncoder {
+    +incCount()
+    +getCount()
+}
+
+class QTILineSensor {
+
+}
+
+LineSensorIF <|-- QTILineSensor
+SensorArray ..> SensorIF
+DistSensorArray *- DistSensorIF
+LineSensorArray *- LineSensorIF
+SensorArray <|-- DistSensorArray
+SensorArray <|-- LineSensorArray
+SensorIF <|-- DistSensorIF
+SensorIF <|-- LineSensorIF
+DistSensorIF <|-- SharpDistSensor
+AbstractMedianFilteredSensor <|-- SharpDistSensor
+AbstractAnalogSensor <|-- SharpDistSensor
+AbstractWheelEncoder <|-- TTWheelEncoder
+
+
+@enduml
+
+
+
