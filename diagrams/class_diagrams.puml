@@ -7,6 +7,64 @@ interface Event {
 
 @enduml
 
+@startuml EventsAndLogging
+
+class ErrorManager {
+    +throwCriticalError(text:char*, args:Args&...)
+    +throwError(text:char*, args:Args&...)
+}
+
+class RobotLogger {
+    +debug(text:char*, args:Args&...)
+    +info(text:char*, args:Args&...)
+    +warning(text:char*, args:Args&...)
+    +error(text:char*, args:Args&...)
+    +critical(text:char*, args:Args&...)
+    +init()
+    +flush()
+}
+
+class DisplayLogger {
+    +flush()
+}
+
+class HeartbeatLed {
+    +init(pin:uint8_t )
+    +blink()
+    +blinkFast(duration:uint8_t )
+    +blinkSlow(duration:uint8_t)
+}
+
+ErrorManager ..> RobotLogger
+ErrorManager ..> HeartbeatLed
+RobotLogger *- arduinologger.CircularLogBufferLogger
+RobotLogger *- DisplayLogger
+Display <.. DisplayLogger
+RobotLogger ..> Obet
+
+arduinologger.LoggerBase <|-- DisplayLogger
+
+package arduinologger {
+    
+    abstract LoggerBase {
+        +debug()
+        +info()
+        +warning()
+        +error()
+        +critical()
+        +{abstract} flush()
+    }
+
+    class CircularLogBufferLogger {
+        +flush()
+    }
+
+    LoggerBase <|-- CircularLogBufferLogger
+}
+
+@enduml
+
+
 @startuml GNC
 
 class GNCModeManager {
@@ -49,19 +107,6 @@ GNCModeIF <|-- GNCModeRectangle
 interface SensorIF {
     +{abstract} init()
     +{abstract} read()
-}
-
-abstract class AbstractAnalogSensor {
-    -_analogPin : uint8
-
-    #setAnalogPin(uint8 pin)
-    +read()
-    #getValueVolt()
-}
-
-abstract class AbstractMedianFilteredSensor {
-    #addSample()
-    #getFilteredValue()
 }
 
 abstract class SensorArray {
