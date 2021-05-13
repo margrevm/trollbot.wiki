@@ -1,8 +1,8 @@
-@startuml Events
+@startuml OBET
 
-interface Event {
-    +{abstract} init()
-    +{abstract} read()
+class Obet {
+    +{static} uint64_t getObetMs()
+    +{static} float getObetSec()
 }
 
 @enduml
@@ -14,14 +14,44 @@ class ErrorManager {
     +throwError(text:char*, args:Args&...)
 }
 
+class Log {
+    +Type:uint8_t
+    +LongMessage[80]:uint8_t
+    +ShortMessage[20]:uint8_t
+}
+
+entity logConfig.h {
+    +LogList[NB_LOG_IDS]
+}
+
+enum LogType {
+    ERROR = 0
+    CRITICAL = 1
+    WARNING = 2
+    INFO = 3
+    NB_LOG_TYPES = 4
+}
+
+enum LogId {
+    ERROR_1 = 0
+    CRITICAL_2 = 1
+    WARNING_4 = 2
+    INFO_5 = 3
+    NB_LOG_IDS = 4
+}
+
+Log ..> LogType
+Log ..> LogId
+logConfig.h *.. Log
+
+
+
 class RobotLogger {
-    +debug(text:char*, args:Args&...)
-    +info(text:char*, args:Args&...)
-    +warning(text:char*, args:Args&...)
-    +error(text:char*, args:Args&...)
-    +critical(text:char*, args:Args&...)
+    +debug(fmt:char*, args:Args&...)
+    +log(id:uint16_t)
     +init()
     +flush()
+    -_flush()
 }
 
 class DisplayLogger {
@@ -35,12 +65,14 @@ class HeartbeatLed {
     +blinkSlow(duration:uint8_t)
 }
 
+
 ErrorManager ..> RobotLogger
 ErrorManager ..> HeartbeatLed
 RobotLogger *- arduinologger.CircularLogBufferLogger
 RobotLogger *- DisplayLogger
-Display <.. DisplayLogger
+DisplayManager <.. DisplayLogger
 RobotLogger ..> Obet
+RobotLogger ..> logConfig.h
 
 arduinologger.LoggerBase <|-- DisplayLogger
 
@@ -61,6 +93,37 @@ package arduinologger {
 
     LoggerBase <|-- CircularLogBufferLogger
 }
+
+@enduml
+
+@startuml Display
+
+class DisplayLogger {
+    +flush()
+}
+
+class DisplayManager {
+    +init()
+    +refresh()
+    +forceRefreshNow()
+    +setDistance(left:uint16_t, middle:uint16_t, right:uint16_t)
+    +setGncMode(mode:uint16_t)
+    +setLogMessage(buffer:uint8_t*)
+    -_refresh()
+}
+
+package LiquidCrystal_I2C {
+    
+    class LiquidCrystal_I2C {
+        +init()
+        +write()
+        +print()
+    }
+}
+
+DisplayManager *- LiquidCrystal_I2C
+DisplayManager ..> DisplayLogger
+
 
 @enduml
 
